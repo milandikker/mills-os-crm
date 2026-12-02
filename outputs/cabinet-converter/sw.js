@@ -1,5 +1,5 @@
 // Offline cache so the converter works in the shop with no signal.
-const CACHE = 'shop-convert-v2';
+const CACHE = 'shop-convert-v3';
 const FILES = ['./', 'index.html', 'manifest.json', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', (e) => {

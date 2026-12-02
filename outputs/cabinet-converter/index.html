@@ -48,8 +48,10 @@
   .card.active .val::after { content: ""; display: inline-block; width: 2px; height: 26px; margin-left: 2px;
     background: var(--accent); vertical-align: -3px; animation: blink 1s steps(1) infinite; }
   @keyframes blink { 50% { opacity: 0; } }
-  .card .sub { position: absolute; left: 84px; bottom: 5px; font-size: 11px; color: var(--muted);
-    font-variant-numeric: tabular-nums; }
+  .stack { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: stretch; }
+  .card .sub { text-align: right; font-size: 12px; line-height: 1.2; color: var(--muted);
+    font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card .sub:empty { display: none; }
   .card .sub.off { color: var(--accent); }
   .copy { flex: none; width: 38px; height: 38px; border-radius: 10px; border: 0; background: transparent;
     color: var(--muted); display: grid; place-items: center; cursor: pointer; }
@@ -69,7 +71,7 @@
     grid-template-columns: repeat(5, 1fr); gap: 5px; }
   .fk { position: relative; border: 0; border-radius: 9px; background: #fde68a; color: var(--accent-ink);
     height: 50px; font-size: 20px; font-weight: 800; cursor: pointer; padding: 12px 0 0;
-    font-variant-numeric: diagonal-fractions; }
+    font-variant-numeric: normal; font-feature-settings: "frac" 0; }
   .fk::before { content: ""; position: absolute; top: 0; left: 50%; width: 2px; transform: translateX(-50%);
     background: var(--accent-ink); height: var(--tick, 5px); border-radius: 0 0 1px 1px; }
   .fk[data-d="2"]  { --tick: 14px; }
@@ -113,18 +115,17 @@
   <div class="cards">
     <div class="card active" data-field="frac">
       <div class="label">Inch<br>fraction</div>
-      <div class="val" id="v-frac"></div>
-      <div class="sub" id="s-frac"></div>
+      <div class="stack"><div class="val" id="v-frac"></div><div class="sub" id="s-frac"></div></div>
       <button class="copy" data-copy="frac" aria-label="Copy fraction"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
     </div>
     <div class="card" data-field="dec">
       <div class="label">Inch<br>decimal</div>
-      <div class="val" id="v-dec"></div>
+      <div class="stack"><div class="val" id="v-dec"></div><div class="sub" id="s-dec"></div></div>
       <button class="copy" data-copy="dec" aria-label="Copy decimal inches"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
     </div>
     <div class="card" data-field="mm">
       <div class="label">Milli-<br>meters</div>
-      <div class="val" id="v-mm"></div>
+      <div class="stack"><div class="val" id="v-mm"></div></div>
       <button class="copy" data-copy="mm" aria-label="Copy millimeters"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
     </div>
   </div>
@@ -234,12 +235,17 @@
     if (has && active !== 'frac') {
       const f = toFraction(inches, precision);
       if (Math.abs(f.error) >= 0.00005) {
-        sf.textContent = `≈ rounded to 1/${precision} · actual is ${f.error > 0 ? "+" : "−"}${Math.abs(f.error).toFixed(4)}″`;
+        sf.textContent = `rounded to 1/${precision} · actual is ${f.error > 0 ? "+" : "−"}${Math.abs(f.error).toFixed(4)}″`;
         sf.className = 'sub off';
-      } else sf.textContent = 'exact';
+      }
     }
 
-    // decimal
+    // decimal: when the fraction shown is rounded, also show that fraction as a decimal
+    const sd = $('#s-dec'); sd.textContent = '';
+    if (has) {
+      const f = toFraction(inches, precision);
+      if (Math.abs(f.error) >= 0.00005) sd.textContent = `${f.text}″ is ${fmtDec(f.whole + f.num / f.den)}″`;
+    }
     const vd = $('#v-dec');
     if (active === 'dec') vd.innerHTML = (raw ? esc(raw) : '<span class="placeholder">0</span>') + '<span class="unit">″</span>';
     else vd.innerHTML = has ? fmtDec(inches) + '<span class="unit">″</span>' : '<span class="placeholder">—</span>';
