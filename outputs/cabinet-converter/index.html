@@ -44,6 +44,7 @@
     font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .card .val .unit { font-size: 18px; color: var(--muted); margin-left: 3px; font-weight: 500; }
   .card .val .placeholder { color: #57534e; }
+  .card .val sup, .card .val sub { font-size: .72em; font-weight: 800; line-height: 0; }
   .card.active .val::after { content: ""; display: inline-block; width: 2px; height: 26px; margin-left: 2px;
     background: var(--accent); vertical-align: -3px; animation: blink 1s steps(1) infinite; }
   @keyframes blink { 50% { opacity: 0; } }
@@ -67,14 +68,14 @@
   .tape { background: var(--accent); border-radius: var(--radius); padding: 6px; display: grid;
     grid-template-columns: repeat(5, 1fr); gap: 5px; }
   .fk { position: relative; border: 0; border-radius: 9px; background: #fde68a; color: var(--accent-ink);
-    height: 46px; font-size: 16px; font-weight: 700; cursor: pointer; padding: 12px 0 0;
+    height: 50px; font-size: 20px; font-weight: 800; cursor: pointer; padding: 12px 0 0;
     font-variant-numeric: diagonal-fractions; }
   .fk::before { content: ""; position: absolute; top: 0; left: 50%; width: 2px; transform: translateX(-50%);
     background: var(--accent-ink); height: var(--tick, 5px); border-radius: 0 0 1px 1px; }
   .fk[data-d="2"]  { --tick: 14px; }
   .fk[data-d="4"]  { --tick: 11px; }
   .fk[data-d="8"]  { --tick: 8px; }
-  .fk[data-d="16"] { --tick: 5px; font-weight: 600; font-size: 15px; }
+  .fk[data-d="16"] { --tick: 5px; font-weight: 800; font-size: 18px; letter-spacing: -.02em; }
   .fk[data-d="2"]::before { background: var(--red); width: 3px; }
   .fk:active, .fk.flash { background: #fff; }
 
@@ -94,11 +95,15 @@
     border-radius: 999px; font-size: 14px; font-weight: 600; opacity: 0; transition: .2s; pointer-events: none; }
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
-  @media (max-height: 680px) {
-    .card { min-height: 56px; padding: 6px 10px; }
+  @media (max-height: 700px) {
+    .app { gap: 7px; }
+    .cards { gap: 6px; }
+    .card { min-height: 52px; padding: 4px 8px 4px 12px; }
     .card .val { font-size: 26px; }
-    .fk { height: 40px; }
-    .pad { min-height: 180px; }
+    .fk { height: 42px; padding-top: 10px; }
+    .tape { gap: 4px; padding: 5px; }
+    .pad { min-height: 0; gap: 6px; }
+    .k { font-size: 22px; }
   }
 </style>
 </head>
@@ -252,6 +257,16 @@
     $('[data-k="/"]').disabled = !isFrac;
     $('[data-k=" "]').disabled = !isFrac;
     $('[data-k="."]').disabled = isFrac && /[ /]/.test(raw);
+    fit();
+  }
+
+  // Shrink a long number so it fits its box instead of being cut off with "…"
+  function fit() {
+    document.querySelectorAll('.card .val').forEach((el) => {
+      el.style.fontSize = '';
+      let size = parseFloat(getComputedStyle(el).fontSize);
+      while (el.scrollWidth > el.clientWidth && size > 14) el.style.fontSize = (size -= 1) + 'px';
+    });
   }
 
   function recompute() {
@@ -362,6 +377,7 @@
   });
 
   render();
+  addEventListener('resize', fit);
 
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     navigator.serviceWorker.register('sw.js').catch(() => {});
